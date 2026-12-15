@@ -84,7 +84,6 @@ class AioTransport(xmlrpc.Transport):
         This method is a coroutine.
         """
         url = self._build_url(host, handler)
-        response = None
         try:
             response = await self._session.post(
                 url,
@@ -106,16 +105,6 @@ class AioTransport(xmlrpc.Transport):
             raise
         except ProtocolError:
             raise
-        except Exception as exc:
-            log.error("Unexpected error", exc_info=True)
-            if response is not None:
-                errcode = response.status_code
-                headers = cast(dict[str, str], response.headers)  # coverage: ignore
-            else:
-                errcode = 0
-                headers = {}
-
-            raise ProtocolError(url, errcode, str(exc), headers)
         return self.parse_response(body)
 
     def parse_response(  # type: ignore
